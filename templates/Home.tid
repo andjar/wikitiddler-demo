@@ -1,10 +1,10 @@
 created: 20260620165857910
-modified: 20261224160000000
+modified: 20261224163000000
 tags: 
 title: Home
 
 <div class="demo-intro">
-This wiki lists individuals recorded in ''Våre falne 1939–1945'' (Wikidata property `P7717`) who died during the ''Norwegian Campaign'' (9 April – 10 June 1940). Built automatically from Wikidata Query Service v2 (QLever) using <a href="https://github.com/andjar/wikitiddler" target="_blank" rel="noopener">wikitiddler</a>.
+Interactive dashboard of individuals recorded in ''Våre falne 1939–1945'' (Wikidata `P7717`) who died during the ''Norwegian Campaign'' (9 April – 10 June 1940). Click any bar, map location, event, or filter pill below to cross-filter the records live using TiddlyWiki filters. Built from Wikidata Query Service v2 (QLever) with <a href="https://github.com/andjar/wikitiddler" target="_blank" rel="noopener">wikitiddler</a>.
 </div>
 
 <div class="demo-stats-grid">
@@ -21,41 +21,142 @@ This wiki lists individuals recorded in ''Våre falne 1939–1945'' (Wikidata pr
     <div class="demo-stat-label">Average age ({{$:/demo/Stats!!min_age}}–{{$:/demo/Stats!!max_age}} yrs)</div>
   </div>
   <div class="demo-stat-card">
-    <div class="demo-stat-value">{{$:/demo/Stats!!generated_date}}</div>
-    <div class="demo-stat-label">Last built (UTC)</div>
+    <div class="demo-stat-value">{{$:/demo/Stats!!event_links}}</div>
+    <div class="demo-stat-label">{{$:/demo/Stats!!event_count}} events • {{$:/demo/Stats!!family_people}} family records</div>
   </div>
 </div>
 
 <div class="demo-chart-box">
+  <h3 class="demo-card-title">Daily Casualties Timeline <span class="demo-card-sub">9 April – 10 June 1940</span></h3>
   {{$:/demo/DailyChart}}
-  <div class="demo-chart-caption">Daily casualties from 9 April to 10 June 1940 (peak day highlighted in red).</div>
+  <div class="demo-chart-caption">Daily casualties across the 63 days of the Norwegian Campaign (peak day highlighted in red).</div>
 </div>
 
+<div class="demo-dash-grid">
+  <div class="demo-card">
+    <h3 class="demo-card-title">Age at Death <span class="demo-card-sub">Click a bar to filter</span></h3>
+    {{$:/demo/AgeChart}}
+  </div>
+
+  <div class="demo-card">
+    <h3 class="demo-card-title">Gender <span class="demo-card-sub">Click to filter</span></h3>
+    {{$:/demo/GenderChart}}
+    <hr class="demo-divider"/>
+    <h3 class="demo-card-title">Manner of Death <span class="demo-card-sub">Wikidata P1196</span></h3>
+    {{$:/demo/MannerChart}}
+  </div>
+</div>
+
+<div class="demo-dash-grid">
+  <div class="demo-card">
+    <h3 class="demo-card-title">Place of Birth <span class="demo-card-sub">Wikidata P19 + P625</span></h3>
+    {{$:/demo/BirthMap}}
+  </div>
+
+  <div class="demo-card">
+    <h3 class="demo-card-title">Place of Death <span class="demo-card-sub">Wikidata P20 + P625</span></h3>
+    {{$:/demo/DeathMap}}
+  </div>
+</div>
+
+<div class="demo-dash-grid">
+  <div class="demo-card">
+    <h3 class="demo-card-title">Significant Events <span class="demo-card-sub">Wikidata P793</span></h3>
+    {{$:/demo/EventsPanel}}
+  </div>
+
+  <div class="demo-card">
+    <h3 class="demo-card-title">Family Connections <span class="demo-card-sub">Parents, siblings, spouses, children</span></h3>
+    {{$:/demo/FamilyPanel}}
+  </div>
+</div>
+
+<$let
+  fSearch={{$:/temp/demo-filter/search}}
+  fGender={{$:/temp/demo-filter/gender}}
+  fAge={{$:/temp/demo-filter/agegroup}}
+  fManner={{$:/temp/demo-filter/manner}}
+  fEvent={{$:/temp/demo-filter/event}}
+  fBirth={{$:/temp/demo-filter/birthplace}}
+  fDeath={{$:/temp/demo-filter/deathplace}}
+  fFamily={{$:/temp/demo-filter/family}}
+  noop="[is[tiddler]]"
+  sSearch="[search:itemlabel,placeofbirthlabel,placeofdeathlabel,occupations,eventlabels<fSearch>]"
+  sGender="[field:gender<fGender>]"
+  sAge="[field:agegroup<fAge>]"
+  sManner="[field:mannerofdeath<fManner>]"
+  sEvent="[contains:events<fEvent>]"
+  sBirth="[field:placeofbirthlabel<fBirth>]"
+  sDeath="[field:placeofdeathlabel<fDeath>]"
+  sFamily="[has[hasfamily]]"
+  pSearch={{{ [<fSearch>!is[blank]then<sSearch>else<noop>] }}}
+  pGender={{{ [<fGender>!is[blank]then<sGender>else<noop>] }}}
+  pAge={{{ [<fAge>!is[blank]then<sAge>else<noop>] }}}
+  pManner={{{ [<fManner>!is[blank]then<sManner>else<noop>] }}}
+  pEvent={{{ [<fEvent>!is[blank]then<sEvent>else<noop>] }}}
+  pBirth={{{ [<fBirth>!is[blank]then<sBirth>else<noop>] }}}
+  pDeath={{{ [<fDeath>!is[blank]then<sDeath>else<noop>] }}}
+  pFamily={{{ [<fFamily>!is[blank]then<sFamily>else<noop>] }}}
+  hasAnyFilter={{{ [<fSearch>][<fGender>][<fAge>][<fManner>][<fEvent>][<fBirth>][<fDeath>][<fFamily>] +[!is[blank]limit[1]then[yes]] }}}
+>
+
 <div class="demo-search-bar">
-  <$edit-text tiddler="$:/temp/demo-search" field="text" tag="input" class="demo-search-input" placeholder="Filter by name, place of birth, or place of death…" />
-  <$list filter="[{$:/temp/demo-search}!is[blank]]">
-    <$button class="demo-clear-btn" set="$:/temp/demo-search" setTo="">Clear</$button>
+  <$edit-text tiddler="$:/temp/demo-filter/search" field="text" tag="input" class="demo-search-input" placeholder="Search by name, birthplace, death place, occupation, or event…" />
+  <$list filter="[<hasAnyFilter>match[yes]]">
+    <$button class="demo-clear-btn">
+      <$action-deletetiddler $filter="[prefix[$:/temp/demo-filter/]]"/>
+      Clear all filters
+    </$button>
   </$list>
 </div>
 
-<$let q={{$:/temp/demo-search}}>
+<$list filter="[<hasAnyFilter>match[yes]]">
+  <div class="demo-active-filters">
+    <strong>Active filters:</strong>
+    <$list filter="[<fGender>!is[blank]]">
+      <$button class="demo-chip" set="$:/temp/demo-filter/gender" setTo="">Gender: <<fGender>> ×</$button>
+    </$list>
+    <$list filter="[<fAge>!is[blank]]">
+      <$button class="demo-chip" set="$:/temp/demo-filter/agegroup" setTo="">Age: <<fAge>> ×</$button>
+    </$list>
+    <$list filter="[<fManner>!is[blank]]">
+      <$button class="demo-chip" set="$:/temp/demo-filter/manner" setTo="">Manner: <<fManner>> ×</$button>
+    </$list>
+    <$list filter="[<fEvent>!is[blank]]">
+      <$button class="demo-chip" set="$:/temp/demo-filter/event" setTo="">Event: <$text text={{{ [<fEvent>get[caption]else<fEvent>] }}}/> ×</$button>
+    </$list>
+    <$list filter="[<fBirth>!is[blank]]">
+      <$button class="demo-chip" set="$:/temp/demo-filter/birthplace" setTo="">Born: <<fBirth>> ×</$button>
+    </$list>
+    <$list filter="[<fDeath>!is[blank]]">
+      <$button class="demo-chip" set="$:/temp/demo-filter/deathplace" setTo="">Died: <<fDeath>> ×</$button>
+    </$list>
+    <$list filter="[<fFamily>!is[blank]]">
+      <$button class="demo-chip" set="$:/temp/demo-filter/family" setTo="">Has family links ×</$button>
+    </$list>
+    <$list filter="[<fSearch>!is[blank]]">
+      <$button class="demo-chip" set="$:/temp/demo-filter/search" setTo="">Search: "<<fSearch>>" ×</$button>
+    </$list>
+  </div>
 
-<$list filter="[<q>!is[blank]]">
-  <$let matches="[tag[WikidataItem]search:itemlabel,placeofbirthlabel,placeofdeathlabel<q>sort[dateofdeath]]">
-    <p>Showing <strong><$count filter=<<matches>>/></strong> matching record(s) for "<em><$text text=<<q>>/></em>":</p>
+  <$let matches="[tag[WikidataItem]subfilter<pSearch>subfilter<pGender>subfilter<pAge>subfilter<pManner>subfilter<pEvent>subfilter<pBirth>subfilter<pDeath>subfilter<pFamily>sort[dateofdeath]]">
+    <p>Showing <strong><$count filter=<<matches>>/></strong> matching record(s):</p>
     <table class="demo-table">
       <thead>
-        <tr><th>Name</th><th>Died</th><th>Born</th><th>Age</th><th>Place of birth</th><th>Place of death</th></tr>
+        <tr><th>Name</th><th>Died</th><th>Age</th><th>Gender</th><th>Place of birth</th><th>Place of death</th><th>Manner / Event</th></tr>
       </thead>
       <tbody>
         <$list filter=<<matches>>>
           <tr>
             <td><$link>{{!!itemlabel}}</$link></td>
             <td><$text text={{{ [{!!dateofdeath}format:date[DD MMM YYYY]] }}}/></td>
-            <td><$text text={{{ [{!!dateofbirth}format:date[DD MMM YYYY]] }}}/></td>
             <td>{{!!age}}</td>
+            <td>{{!!gender}}</td>
             <td>{{!!placeofbirthlabel}}</td>
             <td>{{!!placeofdeathlabel}}</td>
+            <td>
+              {{!!mannerofdeath}}<$list filter="[is[current]has[mannerofdeath]has[eventlabels]]"> • </$list>{{!!eventlabels}}
+            </td>
           </tr>
         </$list>
       </tbody>
@@ -63,7 +164,7 @@ This wiki lists individuals recorded in ''Våre falne 1939–1945'' (Wikidata pr
   </$let>
 </$list>
 
-<$list filter="[<q>is[blank]]">
+<$list filter="[<hasAnyFilter>!match[yes]]">
   <$list filter="[tag[WikidataItem]get[dateofdeath]unique[]sort[]]" variable="selecteddate">
     <div class="demo-day-heading">
       <h2 style="margin:0;"><$text text={{{ [<selecteddate>format:date[DDD, DD MMM YYYY]] }}}/></h2>

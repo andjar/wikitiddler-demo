@@ -1,0 +1,39 @@
+tags: $:/tags/ViewTemplate
+title: $:/view/event
+
+<$list filter="[is[current]tag[DemoEvent]]">
+<div class="demo-infobox">
+  <div class="demo-infobox-body">
+    <h2 class="demo-infobox-title">{{!!event_label}}</h2>
+    <p class="demo-intro" style="margin-bottom:0.75rem;">
+      Historical event linked via Wikidata (`P793`) to <strong>{{!!casualty_count}}</strong> fallen in this 1940 cohort.
+    </p>
+    <div class="demo-links">
+      <a class="demo-link-btn" href={{{ [[https://www.wikidata.org/wiki/]addsuffix{!!title}] }}} target="_blank" rel="noopener">Wikidata ({{!!title}}) ↗</a>
+      <$button class="demo-link-btn">
+        <$action-deletetiddler $filter="[prefix[$:/temp/demo-filter/]]"/>
+        <$action-setfield $tiddler="$:/temp/demo-filter/event" text={{!!title}}/>
+        <$action-navigate $to="Home"/>
+        Filter Home to this event
+      </$button>
+    </div>
+  </div>
+</div>
+
+<table class="demo-table">
+  <thead>
+    <tr><th>Name</th><th>Died</th><th>Age</th><th>Place of birth</th><th>Place of death</th></tr>
+  </thead>
+  <tbody>
+    <$list filter="[tag[WikidataItem]contains:events<currentTiddler>sort[itemlabel]]">
+      <tr>
+        <td><$link>{{!!itemlabel}}</$link></td>
+        <td><$text text={{{ [{!!dateofdeath}format:date[DD MMM YYYY]] }}}/></td>
+        <td>{{!!age}}</td>
+        <td>{{!!placeofbirthlabel}}</td>
+        <td>{{!!placeofdeathlabel}}</td>
+      </tr>
+    </$list>
+  </tbody>
+</table>
+</$list>

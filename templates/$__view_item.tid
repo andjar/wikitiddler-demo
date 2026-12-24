@@ -1,5 +1,5 @@
 created: 20260620170926759
-modified: 20261224160000000
+modified: 20261224163000000
 tags: $:/tags/ViewTemplate
 title: $:/view/item
 
@@ -40,6 +40,22 @@ title: $:/view/item
         </tr>
       </$list>
 
+      <$list filter="[is[current]has[gender]]">
+        <tr>
+          <th>Gender</th>
+          <td>{{!!gender}}</td>
+        </tr>
+      </$list>
+
+      <$list filter="[is[current]has[mannerofdeath]] [is[current]has[causeofdeath]] +[limit[1]]">
+        <tr>
+          <th>Manner / Cause</th>
+          <td>
+            {{!!mannerofdeath}}<$list filter="[is[current]has[mannerofdeath]has[causeofdeath]]"> — </$list>{{!!causeofdeath}}
+          </td>
+        </tr>
+      </$list>
+
       <$list filter="[is[current]has[occupations]]">
         <tr>
           <th>Occupation</th>
@@ -48,6 +64,35 @@ title: $:/view/item
               <span class="demo-pill"><$text text=<<occ>>/></span>
             </$list>
           </td>
+        </tr>
+      </$list>
+
+      <$list filter="[is[current]has[events]]">
+        <tr>
+          <th>Events</th>
+          <td>
+            <$list filter="[enlist{!!events}]" variable="ev">
+              <$link to=<<ev>> class="demo-pill demo-pill-event"><$text text={{{ [<ev>get[caption]else<ev>] }}}/></$link>
+            </$list>
+          </td>
+        </tr>
+      </$list>
+
+      <$list filter="[is[current]has[conflicts]]">
+        <tr>
+          <th>Conflicts</th>
+          <td>
+            <$list filter="[enlist{!!conflicts}]" variable="conf">
+              <span class="demo-pill"><$text text=<<conf>>/></span>
+            </$list>
+          </td>
+        </tr>
+      </$list>
+
+      <$list filter="[is[current]has[family_html]]">
+        <tr>
+          <th>Family</th>
+          <td><$transclude field="family_html" mode="inline"/></td>
         </tr>
       </$list>
     </table>

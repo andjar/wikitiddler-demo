@@ -8,9 +8,17 @@ SELECT
   (SAMPLE(?vfId) AS ?vaarefalneid)
   (SAMPLE(?dob) AS ?dateofbirth)
   (SAMPLE(?dod) AS ?dateofdeath)
+  (SAMPLE(?genderLabel) AS ?gender)
   (SAMPLE(?pobLabel) AS ?placeofbirthlabel)
+  (SAMPLE(?pobCoord) AS ?placeofbirthcoord)
   (SAMPLE(?podLabel) AS ?placeofdeathlabel)
+  (SAMPLE(?podCoord) AS ?placeofdeathcoord)
+  (SAMPLE(?mannerLabel) AS ?mannerofdeath)
+  (SAMPLE(?causeLabel) AS ?causeofdeath)
   (GROUP_CONCAT(DISTINCT ?occLabel; SEPARATOR="|") AS ?occupations)
+  (GROUP_CONCAT(DISTINCT ?eventEntry; SEPARATOR="|") AS ?events_raw)
+  (GROUP_CONCAT(DISTINCT ?conflictLabel; SEPARATOR="|") AS ?conflicts)
+  (GROUP_CONCAT(DISTINCT ?famEntry; SEPARATOR="|") AS ?family_raw)
   (SAMPLE(?img) AS ?image)
   (COALESCE(SAMPLE(?enArt), SAMPLE(?noArt)) AS ?article)
 WHERE {
@@ -22,23 +30,77 @@ WHERE {
   OPTIONAL { ?item wdt:P569 ?dob . }
 
   OPTIONAL {
+    ?item wdt:P21 ?g .
+    ?g rdfs:label ?genderLabel .
+    FILTER(LANG(?genderLabel) = "en")
+  }
+
+  OPTIONAL {
     ?item wdt:P19 ?pob .
     OPTIONAL { ?pob rdfs:label ?pobEn . FILTER(LANG(?pobEn) = "en") }
     OPTIONAL { ?pob rdfs:label ?pobNb . FILTER(LANG(?pobNb) = "nb") }
-    BIND(COALESCE(?pobEn, ?pobNb) AS ?pobLabel)
+    OPTIONAL { ?pob rdfs:label ?pobMul . FILTER(LANG(?pobMul) = "mul") }
+    BIND(COALESCE(?pobEn, ?pobNb, ?pobMul) AS ?pobLabel)
+    OPTIONAL { ?pob wdt:P625 ?pobCoord . }
   }
 
   OPTIONAL {
     ?item wdt:P20 ?pod .
     OPTIONAL { ?pod rdfs:label ?podEn . FILTER(LANG(?podEn) = "en") }
     OPTIONAL { ?pod rdfs:label ?podNb . FILTER(LANG(?podNb) = "nb") }
-    BIND(COALESCE(?podEn, ?podNb) AS ?podLabel)
+    OPTIONAL { ?pod rdfs:label ?podMul . FILTER(LANG(?podMul) = "mul") }
+    BIND(COALESCE(?podEn, ?podNb, ?podMul) AS ?podLabel)
+    OPTIONAL { ?pod wdt:P625 ?podCoord . }
+  }
+
+  OPTIONAL {
+    ?item wdt:P1196 ?manner .
+    ?manner rdfs:label ?mannerLabel .
+    FILTER(LANG(?mannerLabel) = "en")
+  }
+
+  OPTIONAL {
+    ?item wdt:P509 ?cause .
+    ?cause rdfs:label ?causeLabel .
+    FILTER(LANG(?causeLabel) = "en")
   }
 
   OPTIONAL {
     ?item wdt:P106 ?occ .
     ?occ rdfs:label ?occLabel .
     FILTER(LANG(?occLabel) = "en")
+  }
+
+  OPTIONAL {
+    ?item wdt:P793 ?ev .
+    OPTIONAL { ?ev rdfs:label ?evEn . FILTER(LANG(?evEn) = "en") }
+    OPTIONAL { ?ev rdfs:label ?evNb . FILTER(LANG(?evNb) = "nb") }
+    OPTIONAL { ?ev rdfs:label ?evMul . FILTER(LANG(?evMul) = "mul") }
+    BIND(COALESCE(?evEn, ?evNb, ?evMul, STRAFTER(STR(?ev), "entity/")) AS ?evLbl)
+    BIND(CONCAT(STRAFTER(STR(?ev), "entity/"), "::", ?evLbl) AS ?eventEntry)
+  }
+
+  OPTIONAL {
+    ?item wdt:P607 ?conf .
+    OPTIONAL { ?conf rdfs:label ?confEn . FILTER(LANG(?confEn) = "en") }
+    OPTIONAL { ?conf rdfs:label ?confNb . FILTER(LANG(?confNb) = "nb") }
+    BIND(COALESCE(?confEn, ?confNb) AS ?conflictLabel)
+  }
+
+  OPTIONAL {
+    VALUES (?fProp ?fRel) {
+      (wdt:P22 "father")
+      (wdt:P25 "mother")
+      (wdt:P3373 "sibling")
+      (wdt:P40 "child")
+      (wdt:P26 "spouse")
+    }
+    ?item ?fProp ?relItem .
+    OPTIONAL { ?relItem rdfs:label ?relEn . FILTER(LANG(?relEn) = "en") }
+    OPTIONAL { ?relItem rdfs:label ?relNb . FILTER(LANG(?relNb) = "nb") }
+    OPTIONAL { ?relItem rdfs:label ?relMul . FILTER(LANG(?relMul) = "mul") }
+    BIND(COALESCE(?relEn, ?relNb, ?relMul, STRAFTER(STR(?relItem), "entity/")) AS ?relLbl)
+    BIND(CONCAT(?fRel, "::", STRAFTER(STR(?relItem), "entity/"), "::", ?relLbl) AS ?famEntry)
   }
 
   OPTIONAL { ?item wdt:P18 ?img . }
