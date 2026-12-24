@@ -1,6 +1,8 @@
 name: Build and Deploy Wiki
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: '0 3 1 * *'   # monthly, 1st of month at 03:00 UTC
@@ -19,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: andjar/wikitiddler@main   # replace OWNER with this repo's owner
+      - uses: andjar/wikitiddler@main
         id: wiki
       - uses: actions/upload-pages-artifact@v3
         with:

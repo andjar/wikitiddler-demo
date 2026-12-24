@@ -1,32 +1,60 @@
-# This query finds all usages of property P7717 as a statement,
-# including place of birth and place of death.
-#
-# Important note: most SPARQL users don't need such level of complication!
-# If you want to get only concrete values with best rank, replace body with something like:
-# ?item wdt:P7717 ?value.
-SELECT ?item ?itemLabel ?statement ?rank ?snaktype ?value 
-       ?placeOfBirth ?placeOfBirthLabel 
-       ?placeOfDeath ?placeOfDeathLabel
-       ?dateOfDeath  ?dateOfBirth
-{
-  ?item p:P7717 ?statement .
-  ?statement wikibase:rank ?rank .
-  OPTIONAL { ?statement ps:P7717 ?dbvalue }
-  BIND(COALESCE(IF(wikibase:isSomeValue(?dbvalue), "unknown", "concrete"), "novalue") AS ?snaktype)
-  BIND(IF(wikibase:isSomeValue(?dbvalue), "", ?dbvalue) AS ?value)
-  
-  # Place of birth (P19)
-  OPTIONAL { ?item wdt:P19 ?placeOfBirth }
-  
-  # Place of death (P20)
-  OPTIONAL { ?item wdt:P20 ?placeOfDeath }
-  
-  # Date of death (P570) - required and filtered to the campaign period
-  ?item wdt:P570 ?dateOfDeath .
-  FILTER(?dateOfDeath >= "1940-04-09"^^xsd:dateTime && ?dateOfDeath <= "1940-06-10"^^xsd:dateTime)
-  
-  # Date of birth (P569)
-  OPTIONAL { ?item wdt:P569 ?dateOfBirth }
-  
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],mul,en" }
+# Våre falne (P7717) — Casualties during the Norwegian Campaign (9 April – 10 June 1940)
+# Compatible with Wikidata Query Service v2 (QLever / SPARQL 1.1)
+
+SELECT
+  ?item
+  ?itemLabel
+  (?itemDescription AS ?description)
+  (SAMPLE(?vfId) AS ?vaarefalneid)
+  (SAMPLE(?dob) AS ?dateofbirth)
+  (SAMPLE(?dod) AS ?dateofdeath)
+  (SAMPLE(?pobLabel) AS ?placeofbirthlabel)
+  (SAMPLE(?podLabel) AS ?placeofdeathlabel)
+  (GROUP_CONCAT(DISTINCT ?occLabel; SEPARATOR="|") AS ?occupations)
+  (SAMPLE(?img) AS ?image)
+  (COALESCE(SAMPLE(?enArt), SAMPLE(?noArt)) AS ?article)
+WHERE {
+  # People with a Våre falne ID (P7717) who died during the 1940 Norwegian Campaign
+  ?item wdt:P7717 ?vfId .
+  ?item wdt:P570 ?dod .
+  FILTER(?dod >= "1940-04-09T00:00:00Z"^^xsd:dateTime && ?dod < "1940-06-11T00:00:00Z"^^xsd:dateTime)
+
+  OPTIONAL { ?item wdt:P569 ?dob . }
+
+  OPTIONAL {
+    ?item wdt:P19 ?pob .
+    OPTIONAL { ?pob rdfs:label ?pobEn . FILTER(LANG(?pobEn) = "en") }
+    OPTIONAL { ?pob rdfs:label ?pobNb . FILTER(LANG(?pobNb) = "nb") }
+    BIND(COALESCE(?pobEn, ?pobNb) AS ?pobLabel)
+  }
+
+  OPTIONAL {
+    ?item wdt:P20 ?pod .
+    OPTIONAL { ?pod rdfs:label ?podEn . FILTER(LANG(?podEn) = "en") }
+    OPTIONAL { ?pod rdfs:label ?podNb . FILTER(LANG(?podNb) = "nb") }
+    BIND(COALESCE(?podEn, ?podNb) AS ?podLabel)
+  }
+
+  OPTIONAL {
+    ?item wdt:P106 ?occ .
+    ?occ rdfs:label ?occLabel .
+    FILTER(LANG(?occLabel) = "en")
+  }
+
+  OPTIONAL { ?item wdt:P18 ?img . }
+
+  OPTIONAL {
+    ?enArt schema:about ?item ;
+           schema:isPartOf <https://en.wikipedia.org/> .
+  }
+  OPTIONAL {
+    ?noArt schema:about ?item ;
+           schema:isPartOf <https://no.wikipedia.org/> .
+  }
+
+  SERVICE wikibase:label {
+    bd:serviceParam wikibase:language "en,nb,nn,no,mul" .
+  }
 }
+GROUP BY ?item ?itemLabel ?itemDescription
+ORDER BY ?dateofdeath ?itemLabel

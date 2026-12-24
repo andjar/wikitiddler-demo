@@ -1,12 +1,66 @@
 created: 20260620170926759
-modified: 20260620171408017
+modified: 20261224160000000
 tags: $:/tags/ViewTemplate
 title: $:/view/item
 
 <$list filter="[is[current]tag[WikidataItem]]">
+<div class="demo-infobox">
+  <$list filter="[is[current]has[image]]">
+    <div class="demo-infobox-portrait">
+      <img src={{{ [{!!image}addsuffix[?width=300]] }}} alt={{!!itemlabel}} loading="lazy" />
+    </div>
+  </$list>
 
-! {{!!itemlabel}}
+  <div class="demo-infobox-body">
+    <h2 class="demo-infobox-title">{{!!itemlabel}}</h2>
 
-Født <$text text={{{ [{!!dateofbirth}format:date[DD. MMM YYYY]] }}}/>. Død <$text text={{{ [{!!dateofdeath}format:date[DD. MMM YYYY]] }}}/>.
+    <table class="demo-meta-table">
+      <$list filter="[is[current]has[dateofbirth]] [is[current]has[placeofbirthlabel]] +[limit[1]]">
+        <tr>
+          <th>Born</th>
+          <td>
+            <$list filter="[is[current]has[dateofbirth]]"><$text text={{{ [{!!dateofbirth}format:date[DD MMM YYYY]] }}}/></$list><$list filter="[is[current]has[dateofbirth]has[placeofbirthlabel]]">, </$list>{{!!placeofbirthlabel}}
+          </td>
+        </tr>
+      </$list>
 
+      <$list filter="[is[current]has[dateofdeath]] [is[current]has[placeofdeathlabel]] +[limit[1]]">
+        <tr>
+          <th>Died</th>
+          <td>
+            <$list filter="[is[current]has[dateofdeath]]"><$text text={{{ [{!!dateofdeath}format:date[DD MMM YYYY]] }}}/></$list><$list filter="[is[current]has[dateofdeath]has[placeofdeathlabel]]">, </$list>{{!!placeofdeathlabel}}
+          </td>
+        </tr>
+      </$list>
+
+      <$list filter="[is[current]has[age]]">
+        <tr>
+          <th>Age at death</th>
+          <td>{{!!age}} years</td>
+        </tr>
+      </$list>
+
+      <$list filter="[is[current]has[occupations]]">
+        <tr>
+          <th>Occupation</th>
+          <td>
+            <$list filter="[enlist{!!occupations}]" variable="occ">
+              <span class="demo-pill"><$text text=<<occ>>/></span>
+            </$list>
+          </td>
+        </tr>
+      </$list>
+    </table>
+
+    <div class="demo-links">
+      <$list filter="[is[current]has[vaarefalneid]]">
+        <a class="demo-link-btn" href={{{ [[https://www.vg.no/spesial/2015/vaare_falne/?personId=]addsuffix{!!vaarefalneid}] }}} target="_blank" rel="noopener">Våre falne (VG) ↗</a>
+      </$list>
+      <a class="demo-link-btn" href={{{ [[https://www.wikidata.org/wiki/]addsuffix{!!title}] }}} target="_blank" rel="noopener">Wikidata ({{!!title}}) ↗</a>
+      <$list filter="[is[current]has[article]]">
+        <a class="demo-link-btn" href={{!!article}} target="_blank" rel="noopener">Wikipedia ↗</a>
+      </$list>
+    </div>
+  </div>
+</div>
 </$list>

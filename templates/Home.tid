@@ -1,20 +1,91 @@
 created: 20260620165857910
-modified: 20260620171602869
+modified: 20261224160000000
 tags: 
 title: Home
 
-<$list filter="[get[dateofdeath]unique[]sort[]]" variable="selecteddate">
+<div class="demo-intro">
+This wiki lists individuals recorded in ''Våre falne 1939–1945'' (Wikidata property `P7717`) who died during the ''Norwegian Campaign'' (9 April – 10 June 1940). Built automatically from Wikidata Query Service v2 (QLever) using <a href="https://github.com/andjar/wikitiddler" target="_blank" rel="noopener">wikitiddler</a>.
+</div>
 
-!! <$text text={{{ [<selecteddate>format:date[DDD DD. MMM YYYY]] }}}/>
+<div class="demo-stats-grid">
+  <div class="demo-stat-card">
+    <div class="demo-stat-value">{{$:/demo/Stats!!total_fallen}}</div>
+    <div class="demo-stat-label">Recorded casualties</div>
+  </div>
+  <div class="demo-stat-card">
+    <div class="demo-stat-value">{{$:/demo/Stats!!peak_count}}</div>
+    <div class="demo-stat-label">Peak day ({{$:/demo/Stats!!peak_date}})</div>
+  </div>
+  <div class="demo-stat-card">
+    <div class="demo-stat-value">{{$:/demo/Stats!!avg_age}}</div>
+    <div class="demo-stat-label">Average age ({{$:/demo/Stats!!min_age}}–{{$:/demo/Stats!!max_age}} yrs)</div>
+  </div>
+  <div class="demo-stat-card">
+    <div class="demo-stat-value">{{$:/demo/Stats!!generated_date}}</div>
+    <div class="demo-stat-label">Last built (UTC)</div>
+  </div>
+</div>
 
-<table>
-<tr><th>Name</th><th>Date of birth</th><th>Place of birth</th></tr>
-<$list filter="[dateofdeath<selecteddate>]">
-<tr>
-<td><$link>{{!!itemlabel}}</$link></td>
-<td><$text text={{{ [{!!dateofbirth}format:date[DD. MMM YYYY]] }}}/></td>
-<td>{{!!placeofbirthlabel}}</td>
-</tr>
+<div class="demo-chart-box">
+  {{$:/demo/DailyChart}}
+  <div class="demo-chart-caption">Daily casualties from 9 April to 10 June 1940 (peak day highlighted in red).</div>
+</div>
+
+<div class="demo-search-bar">
+  <$edit-text tiddler="$:/temp/demo-search" field="text" tag="input" class="demo-search-input" placeholder="Filter by name, place of birth, or place of death…" />
+  <$list filter="[{$:/temp/demo-search}!is[blank]]">
+    <$button class="demo-clear-btn" set="$:/temp/demo-search" setTo="">Clear</$button>
+  </$list>
+</div>
+
+<$let q={{$:/temp/demo-search}}>
+
+<$list filter="[<q>!is[blank]]">
+  <$let matches="[tag[WikidataItem]search:itemlabel,placeofbirthlabel,placeofdeathlabel<q>sort[dateofdeath]]">
+    <p>Showing <strong><$count filter=<<matches>>/></strong> matching record(s) for "<em><$text text=<<q>>/></em>":</p>
+    <table class="demo-table">
+      <thead>
+        <tr><th>Name</th><th>Died</th><th>Born</th><th>Age</th><th>Place of birth</th><th>Place of death</th></tr>
+      </thead>
+      <tbody>
+        <$list filter=<<matches>>>
+          <tr>
+            <td><$link>{{!!itemlabel}}</$link></td>
+            <td><$text text={{{ [{!!dateofdeath}format:date[DD MMM YYYY]] }}}/></td>
+            <td><$text text={{{ [{!!dateofbirth}format:date[DD MMM YYYY]] }}}/></td>
+            <td>{{!!age}}</td>
+            <td>{{!!placeofbirthlabel}}</td>
+            <td>{{!!placeofdeathlabel}}</td>
+          </tr>
+        </$list>
+      </tbody>
+    </table>
+  </$let>
 </$list>
-</table>
+
+<$list filter="[<q>is[blank]]">
+  <$list filter="[tag[WikidataItem]get[dateofdeath]unique[]sort[]]" variable="selecteddate">
+    <div class="demo-day-heading">
+      <h2 style="margin:0;"><$text text={{{ [<selecteddate>format:date[DDD, DD MMM YYYY]] }}}/></h2>
+      <span class="demo-badge"><$count filter="[tag[WikidataItem]dateofdeath<selecteddate>]"/> fallen</span>
+    </div>
+    <table class="demo-table">
+      <thead>
+        <tr><th>Name</th><th>Date of birth</th><th>Age</th><th>Place of birth</th><th>Place of death</th></tr>
+      </thead>
+      <tbody>
+        <$list filter="[tag[WikidataItem]dateofdeath<selecteddate>sort[itemlabel]]">
+          <tr>
+            <td><$link>{{!!itemlabel}}</$link></td>
+            <td><$text text={{{ [{!!dateofbirth}format:date[DD MMM YYYY]] }}}/></td>
+            <td>{{!!age}}</td>
+            <td>{{!!placeofbirthlabel}}</td>
+            <td>{{!!placeofdeathlabel}}</td>
+          </tr>
+        </$list>
+      </tbody>
+    </table>
+  </$list>
 </$list>
+
+</$let>
